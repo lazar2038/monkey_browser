@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; base-uri 'none'; form-action 'none'">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Monkey Browser</title>
+  <link rel="stylesheet" href="/browser.css">
+  <script src="/browser.js" defer></script>
+</head>
+<body>
+  <header class="chrome">
+    <div class="titlebar">
+      <div class="tabs" id="tabs" aria-label="Вкладки" role="tablist"></div>
+      <button class="icon add-tab" type="button" data-action="new-tab" title="Новая вкладка (⌘T)" aria-label="Новая вкладка">+</button>
+    </div>
+    <form class="toolbar" id="toolbar" role="search">
+      <button class="icon" id="back" type="button" data-action="back" aria-label="Назад" title="Назад">←</button>
+      <button class="icon" id="forward" type="button" data-action="forward" aria-label="Вперёд" title="Вперёд">→</button>
+      <button class="icon" id="reload" type="button" data-action="reload" aria-label="Обновить" title="Обновить">↻</button>
+      <span class="insecure" id="insecure" hidden>HTTP</span>
+      <input id="address" aria-label="Адрес или поисковый запрос" placeholder="Введите адрес или запрос" aria-keyshortcuts="Meta+L" autocomplete="off" spellcheck="false">
+      <button class="go" type="submit">Открыть</button>
+    </form>
+  </header>
+  <main id="home">
+    <div class="home-content">
+      <div class="mark" aria-hidden="true">M</div>
+      <h1>Monkey Browser</h1>
+      <div class="shortcuts" aria-label="Быстрые ссылки">
+        <button type="button" data-url="https://www.gosuslugi.ru/">Госуслуги <span aria-hidden="true">↗</span></button>
+        <button type="button" data-url="https://nuc.voskhod.ru/">Удостоверяющий центр <span aria-hidden="true">↗</span></button>
+      </div>
+    </div>
+  </main>
+  <main id="error" hidden aria-live="polite">
+    <div class="error-content">
+      <h1 id="error-title"></h1>
+      <p id="error-description"></p>
+      <p class="error-code" id="error-code"></p>
+      <button class="go retry" type="button" data-action="reload">Повторить</button>
+    </div>
+  </main>
+</body>
+</html>

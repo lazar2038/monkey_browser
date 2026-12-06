@@ -1,0 +1,24 @@
+{
+  "checkedOn": "2026-12-06",
+  "source": "https://www.gosuslugi.ru/crt",
+  "certificates": [
+    {
+      "file": "Russian_Trusted_Root_CA.pem",
+      "role": "root",
+      "url": "https://gu-st.ru/content/downloads/Russian_Trusted_Root_CA.cer",
+      "sha256": "D26D2D0231B7C39F92CC738512BA54103519E4405D68B5BD703E9788CA8ECF31"
+    },
+    {
+      "file": "Russian_Trusted_Sub_CA.pem",
+      "role": "intermediate",
+      "url": "https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA.cer",
+      "sha256": "BBBDE2103E790B999EC62BD03CF625A5A2E7C316E10AFE6A490EEDEAD8B3FD9B"
+    },
+    {
+      "file": "Russian_Trusted_Sub_CA_2024.pem",
+      "role": "intermediate",
+      "url": "https://gu-st.ru/content/downloads/Russian_Trusted_Sub_CA_2024.cer",
+      "sha256": "2155785036C900DBB5F1BB2A1569C80C55595BD6BF94867A29BBDDBC7D88A3F2"
+    }
+  ]
+}
