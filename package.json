@@ -1,12 +1,14 @@
 {
   "name": "monkey-browser",
   "productName": "Monkey Browser",
-  "version": "0.1.0",
+  "version": "0.1.1",
   "private": true,
   "description": "Браузер на Chromium с сертификатами НУЦ Минцифры для macOS",
   "author": "lazar2038",
   "main": "app/main.cjs",
-  "engines": { "node": ">=22.12.0" },
+  "engines": {
+    "node": ">=22.12.0"
+  },
   "scripts": {
     "start": "npm run build:trust && electron .",
     "build:trust": "sh scripts/build-trust.sh",

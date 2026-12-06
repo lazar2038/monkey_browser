@@ -1,10 +1,10 @@
 # Monkey Browser для macOS
 
-Monkey Browser с вкладками, поиском из адресной строки и отдельным профилем на Chromium 156.0.8078.129 (Electron 45.6.1). Сборка 0.1.0 предназначена для Intel Mac с macOS 14 Sonoma. Проверена на macOS 14.8.9.
+Monkey Browser с вкладками, поиском из адресной строки и отдельным профилем на Chromium 156.0.8078.129 (Electron 45.6.1). Сборка 0.1.1 предназначена для Intel Mac с macOS 14 Sonoma. Проверена на macOS 14.8.9.
 
 ## Запуск
 
-Откройте `dist/Monkey-Browser-0.1.0-macOS-Intel.dmg` и перетащите `Monkey Browser.app` в «Программы». Приложение также можно запустить из `dist/Monkey Browser-darwin-x64/`. У этой локальной сборки подпись ad hoc. Для распространения с обычной проверкой Gatekeeper нужны Developer ID и нотарификация Apple.
+Откройте `dist/Monkey-Browser-0.1.1-macOS-Intel.dmg` и перетащите `Monkey Browser.app` в «Программы». Приложение также можно запустить из `dist/Monkey Browser-darwin-x64/`. У этой локальной сборки подпись ad hoc. Для распространения с обычной проверкой Gatekeeper нужны Developer ID и нотарификация Apple.
 
 ## Сборка
 

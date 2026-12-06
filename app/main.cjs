@@ -10,6 +10,9 @@ const BROWSER_PARTITION = 'persist:sites';
 const TOOLBAR_HEIGHT = 106;
 const MAX_TABS = 32;
 
+// Keep IPv4 available when an IPv6 TCP connection fails during TLS.
+const enabledFeatures = app.commandLine.getSwitchValue('enable-features');
+app.commandLine.appendSwitch('enable-features', [enabledFeatures, 'HappyEyeballsV3'].filter(Boolean).join(','));
 app.enableSandbox();
 if (!app.requestSingleInstanceLock()) app.quit();
 app.on('second-instance', () => {
