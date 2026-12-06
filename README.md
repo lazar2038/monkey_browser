@@ -24,3 +24,29 @@ npm run build:mac
 Обычные соединения проверяет Chromium. При ошибке неизвестного центра сертификации браузер может дополнительно проверить имя сайта и цепочку с помощью Security.framework macOS. Единственный дополнительный якорь доверия — встроенный корневой сертификат НУЦ. Выпускающие сертификаты только помогают построить цепочку. Проверка ограничена профилем Monkey Browser. Сборка поддерживает TLS RSA. Для соединений, требующих ГОСТ TLS, нужен движок с поддержкой ГОСТ.
 
 Чтобы обновить комплект, скачайте сертификаты с официальной страницы, сверьте SHA-256, обновите PEM-файлы и их манифест, затем повторите сборку. Обновления Chromium устанавливаются пересборкой с актуальным выпуском Electron.
+
+## Chromium Preview 0.2 для Intel Mac
+
+`npm run build:chromium-preview` собирает образ `dist/Monkey-Browser-0.2.0-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
+
+| Действие | Где открыть |
+| --- | --- |
+| Управление расширениями Manifest V3 | `chrome://extensions/`. Для локального расширения включите режим разработчика и выберите «Загрузить распакованное». [Документация Manifest V3](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3) |
+| Консоль разработчика | `⌘⌥J`. Для всех панелей DevTools используйте `⌘⌥I`. [Сочетания клавиш](https://developer.chrome.com/docs/devtools/shortcuts) |
+| Импорт логинов и паролей из Chrome | Экспортируйте CSV в Chrome, затем в Preview откройте `chrome://password-manager/settings` и выберите «Импорт паролей». [Формат импорта](https://support.google.com/chrome/answer/13068232) |
+| Вход на сайты Google | Кнопка «Аккаунт Google» на стартовой странице ведёт на `accounts.google.com`. Google ограничивает доступ сторонних браузеров к Chrome Sync. [Ограничения Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) |
+
+Preview собран из ветки разработки Chromium. Обновления движка требуют пересборки образа. Его профиль отделён от версии 0.1.1 и от установленных браузеров. Для выпуска на стабильной ветке потребуется сборочная среда Chromium с полным Xcode и свободным дисковым пространством под исходники и зависимости. [Сборка Chromium для macOS](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md)
+
+### Веб-стандарты и проверка совместимости
+
+В готовом Preview на macOS 14.8.9 проверены переход с `yandex.ru` на `dzen.ru`, доверие к цепочке НУЦ и отказ для самоподписанного сертификата. Проверены локальное расширение Manifest V3, стартовая страница Chrome Web Store, фронтенд DevTools, импорт синтетического CSV в хранилище паролей и открытие страницы входа Google. Выборочный прогон WPT дал 44 успешных теста для `URLSearchParams` и Fetch Headers ([ревизия WPT](https://github.com/web-platform-tests/wpt/tree/5b1610119463e24e1bd85746b390785d829a30ef)).
+
+| Область | Спецификации и способ проверки |
+| --- | --- |
+| Документы и адреса | HTML, DOM, URL и Fetch поддерживает Chromium. Для проверки используются соответствующие каталоги Web Platform Tests. [HTML](https://html.spec.whatwg.org/), [DOM](https://dom.spec.whatwg.org/), [URL](https://url.spec.whatwg.org/), [Fetch](https://fetch.spec.whatwg.org/) |
+| Отображение и выполнение кода | CSS обрабатывает Blink, JavaScript выполняет V8. Для проверки применяются тесты CSS и Test262. [W3C CSS](https://www.w3.org/TR/?tag=css), [ECMA-262](https://ecma-international.org/publications-and-standards/standards/ecma-262/), [Test262](https://github.com/tc39/test262) |
+| Сеть и доверие | HTTP, TLS, WebSocket и cookies относятся к сетевому стеку Chromium. В Monkey Browser дополнительно проверяются переход с IPv6 на IPv4, редиректы и цепочка НУЦ в свежем профиле. [HTTP RFC 9110](https://www.rfc-editor.org/rfc/rfc9110), [TLS RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [WebSocket RFC 6455](https://www.rfc-editor.org/rfc/rfc6455), [Cookies RFC 6265](https://www.rfc-editor.org/rfc/rfc6265) |
+| Изоляция сайтов и расширения | Проверяются CSP, изоляция origin и разрешения Manifest V3. W3C WebExtensions Community Group разрабатывает общий набор API расширений. [CSP](https://www.w3.org/TR/CSP3/), [WebExtensions CG](https://www.w3.org/community/webextensions/), [WPT](https://web-platform-tests.org/) |
+
+Результаты отдельного теста подтверждают конкретный сценарий в конкретной сборке. Для оценки полного покрытия нужны результаты полного прогона WPT и регрессионных тестов Chromium по выбранной ветке и платформе.

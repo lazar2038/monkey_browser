@@ -13,7 +13,8 @@
     "start": "npm run build:trust && electron .",
     "build:trust": "sh scripts/build-trust.sh",
     "verify:certificates": "node scripts/verify-certificates.cjs",
-    "build:mac": "npm run verify:certificates && npm run build:trust && node scripts/package-mac.cjs"
+    "build:mac": "npm run verify:certificates && npm run build:trust && node scripts/package-mac.cjs",
+    "build:chromium-preview": "npm run verify:certificates && node scripts/package-chromium-preview.cjs"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",
