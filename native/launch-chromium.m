@@ -43,6 +43,7 @@ int main(int argc, char *argv[]) {
             ? [NSURL fileURLWithPath:testProfile isDirectory:YES]
             : [applicationSupport URLByAppendingPathComponent:@"Monkey Browser Preview" isDirectory:YES];
         NSURL *defaultProfile = [profile URLByAppendingPathComponent:@"Default" isDirectory:YES];
+        BOOL firstLaunch = ![files fileExistsAtPath:[defaultProfile URLByAppendingPathComponent:@"Preferences"].path];
         NSURL *seed = [bundle URLForResource:@"ServerCertificate" withExtension:nil];
         NSError *error = nil;
         if (!seed || !InstallCertificates(seed, defaultProfile, &error)) {
@@ -56,11 +57,14 @@ int main(int argc, char *argv[]) {
             executable.path, [@"--user-data-dir=" stringByAppendingString:profile.path],
             @"--no-first-run", @"--no-default-browser-check", @"--enable-features=HappyEyeballsV3",
         ]];
+        BOOL opensPage = NO;
         for (int index = 1; index < argc; index++) {
             NSString *argument = [NSString stringWithUTF8String:argv[index]];
-            if (argument.length && ![argument hasPrefix:@"--user-data-dir"]) [arguments addObject:argument];
+            if (!argument.length || [argument hasPrefix:@"--user-data-dir"] || [argument hasPrefix:@"-psn_"]) continue;
+            [arguments addObject:argument];
+            if (![argument hasPrefix:@"-"]) opensPage = YES;
         }
-        if (argc == 1 && home) [arguments addObject:home.absoluteString];
+        if (firstLaunch && !opensPage && home) [arguments addObject:home.absoluteString];
 
         char **command = calloc(arguments.count + 1, sizeof(char *));
         if (!command) return EXIT_FAILURE;

@@ -27,7 +27,7 @@ npm run build:mac
 
 ## Chromium Preview 0.2 для Intel Mac
 
-`npm run build:chromium-preview` собирает образ `dist/Monkey-Browser-0.2.0-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
+`npm run build:chromium-preview` собирает образ `dist/Monkey-Browser-0.2.1-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
 
 | Действие | Где открыть |
 | --- | --- |
@@ -35,6 +35,12 @@ npm run build:mac
 | Консоль разработчика | `⌘⌥J`. Для всех панелей DevTools используйте `⌘⌥I`. [Сочетания клавиш](https://developer.chrome.com/docs/devtools/shortcuts) |
 | Импорт логинов и паролей из Chrome | Экспортируйте CSV в Chrome, затем в Preview откройте `chrome://password-manager/settings` и выберите «Импорт паролей». [Формат импорта](https://support.google.com/chrome/answer/13068232) |
 | Вход на сайты Google | Кнопка «Аккаунт Google» на стартовой странице ведёт на `accounts.google.com`. Google ограничивает доступ сторонних браузеров к Chrome Sync. [Ограничения Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) |
+
+Preview 0.2.1 добавляет встроенный справочник «Клавиши и DevTools» на стартовой странице. Вкладки, окна, адресная строка и действия DevTools используют нативные сочетания Chromium для macOS. При повторных запусках Chromium применяет настройки запуска профиля. [Сочетания Chrome для macOS](https://support.google.com/chrome/answer/157179?hl=ru), [реализация клавиш Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/mac/about_hotkeys_and_keycodes.md)
+
+В панели DevTools доступны Network, Performance, Recorder, Elements, Console, Sources, Memory, Application, Security и Lighthouse. Через `⌘⇧P` при фокусе DevTools можно открыть дополнительные разделы, например Rendering, Coverage, Network conditions, Request conditions, CSS overview, Changes и WebAuthn. Для текущей ветки проверены журнал запроса в Network, экспортируемая трасса Performance и запись с повтором действия в Recorder. [Открытые исходники DevTools](https://github.com/ChromeDevTools/devtools-frontend), [палитра команд](https://developer.chrome.com/docs/devtools/command-menu/)
+
+Firebug повлиял на инструменты разработчика. Основой ранней реализации Chrome DevTools был открытый WebKit Web Inspector. [История Chromium](https://blog.chromium.org/2018/09/10-years-of-chrome-devtools.html?version=published), [история Firebug](https://hacks.mozilla.org/2017/10/saying-goodbye-to-firebug/)
 
 Preview собран из ветки разработки Chromium. Обновления движка требуют пересборки образа. Его профиль отделён от версии 0.1.1 и от установленных браузеров. Для выпуска на стабильной ветке потребуется сборочная среда Chromium с полным Xcode и свободным дисковым пространством под исходники и зависимости. [Сборка Chromium для macOS](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md)
 

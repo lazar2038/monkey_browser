@@ -8,7 +8,7 @@ const { loadAuthorities } = require('../app/authorities.cjs');
 const root = path.join(__dirname, '..');
 const output = path.join(root, 'dist');
 const build = path.join(root, 'build');
-const previewVersion = '0.2.0';
+const previewVersion = '0.2.1';
 const chromium = {
   revision: '1763781',
   version: '161.0.8204.0',
@@ -82,7 +82,7 @@ async function packagePreview() {
     run('/usr/bin/plutil', ['-replace', 'CFBundleName', '-string', product, runtimeInfo]);
     run('/usr/bin/plutil', ['-replace', 'CFBundleDisplayName', '-string', product, runtimeInfo]);
 
-    for (const file of ['welcome.html', 'welcome.css']) {
+    for (const file of ['welcome.html', 'welcome.css', 'shortcuts.html', 'shortcuts.css']) {
       copyFileSync(path.join(root, 'app', 'native-ui', file), path.join(resources, file));
     }
     copyFileSync(path.join(__dirname, 'chromium-license.txt'), path.join(resources, 'LICENSE-Chromium.txt'));
