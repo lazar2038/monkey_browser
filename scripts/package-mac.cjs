@@ -1,5 +1,5 @@
 const { execFileSync } = require('node:child_process');
-const { mkdtempSync, rmSync, symlinkSync } = require('node:fs');
+const { copyFileSync, mkdtempSync, rmSync, symlinkSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { packager } = require('@electron/packager');
@@ -42,6 +42,10 @@ async function build() {
     extraResource: path.join(root, 'build', 'verify-tls'),
   });
   const bundle = path.join(directory, `${pkg.productName}.app`);
+  const resources = path.join(bundle, 'Contents', 'Resources');
+  for (const notice of ['LICENSE', 'LICENSES.chromium.html']) {
+    copyFileSync(path.join(directory, notice), path.join(resources, notice));
+  }
   await flipFuses(bundle, {
     version: FuseVersion.V1,
     [FuseV1Options.RunAsNode]: false,
@@ -51,7 +55,7 @@ async function build() {
     [FuseV1Options.OnlyLoadAppFromAsar]: true,
     [FuseV1Options.EnableCookieEncryption]: true,
   });
-  run('/usr/bin/codesign', ['--force', '--sign', '-', path.join(bundle, 'Contents', 'Resources', 'verify-tls')]);
+  run('/usr/bin/codesign', ['--force', '--sign', '-', path.join(resources, 'verify-tls')]);
   run('/usr/bin/codesign', ['--force', '--deep', '--sign', '-',
     '--preserve-metadata=entitlements,requirements,flags,runtime', bundle]);
   run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);

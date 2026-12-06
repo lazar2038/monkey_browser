@@ -170,7 +170,12 @@ function attachView(tab, options = {}) {
     publishState();
   });
   contents.on('did-start-loading', () => { tab.loading = true; publishState(); });
-  contents.on('did-stop-loading', () => { tab.loading = false; publishState(); });
+  contents.on('did-stop-loading', () => {
+    tab.loading = false;
+    const title = contents.getTitle();
+    if (title && !tab.error) tab.title = title.slice(0, 200);
+    publishState();
+  });
   contents.on('did-navigate', (_event, url) => {
     if (tab.error) return;
     tab.address = url === 'about:blank' ? '' : url;
