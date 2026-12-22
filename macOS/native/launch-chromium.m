@@ -1,25 +1,22 @@
 #import <AppKit/AppKit.h>
 #import <errno.h>
-#import <stdio.h>
 #import <unistd.h>
 
-static BOOL InstallCertificates(NSURL *source, NSURL *directory, NSError **error) {
+static BOOL InstallProfileSeed(NSURL *source, NSURL *directory, NSError **error) {
     NSFileManager *files = NSFileManager.defaultManager;
-    NSURL *destination = [directory URLByAppendingPathComponent:@"ServerCertificate"];
+    NSURL *destination = [directory URLByAppendingPathComponent:source.lastPathComponent];
     if ([files fileExistsAtPath:destination.path]) return YES;
     if (![files createDirectoryAtURL:directory withIntermediateDirectories:YES
         attributes:@{NSFilePosixPermissions: @0700} error:error]) return NO;
 
-    // Chromium opens its profile database exclusively. Publish the seed before launching it.
-    NSURL *temporary = [directory URLByAppendingPathComponent:NSUUID.UUID.UUIDString];
+    // Publish a complete file without overwriting another launch's profile. Lion lacks renamex_np.
+    NSURL *temporary = [directory URLByAppendingPathComponent:NSProcessInfo.processInfo.globallyUniqueString];
     if (![files copyItemAtURL:source toURL:temporary error:error]) return NO;
-    int status = renamex_np(temporary.fileSystemRepresentation, destination.fileSystemRepresentation, RENAME_EXCL);
-    if (status == 0) return YES;
-
-    int renameError = errno;
+    int status = link(temporary.path.fileSystemRepresentation, destination.path.fileSystemRepresentation);
+    int linkError = errno;
     [files removeItemAtURL:temporary error:NULL];
-    if (renameError == EEXIST) return YES;
-    *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:renameError userInfo:nil];
+    if (status == 0 || linkError == EEXIST) return YES;
+    *error = [NSError errorWithDomain:NSPOSIXErrorDomain code:linkError userInfo:nil];
     return NO;
 }
 
@@ -36,17 +33,26 @@ int main(int argc, char *argv[]) {
     @autoreleasepool {
         NSBundle *bundle = NSBundle.mainBundle;
         NSFileManager *files = NSFileManager.defaultManager;
-        NSURL *applicationSupport = [files URLsForDirectory:NSApplicationSupportDirectory
-            inDomains:NSUserDomainMask].firstObject;
-        NSString *testProfile = NSProcessInfo.processInfo.environment[@"MONKEY_BROWSER_TEST_PROFILE"];
+        NSURL *applicationSupport = [[files URLsForDirectory:NSApplicationSupportDirectory
+            inDomains:NSUserDomainMask] objectAtIndex:0];
+        NSString *testProfile = [NSProcessInfo.processInfo.environment objectForKey:@"MONKEY_BROWSER_TEST_PROFILE"];
+#ifdef MONKEY_LION
+        // Keep the original profile across product renames.
+        NSString *profileName = @"Monkey Browser Lion";
+        NSURL *seed = [bundle URLForResource:@"Preferences" withExtension:nil];
+        NSString *launchOption = @"--disable-sync";
+#else
+        NSString *profileName = [bundle objectForInfoDictionaryKey:@"CFBundleName"];
+        NSURL *seed = [bundle URLForResource:@"ServerCertificate" withExtension:nil];
+        NSString *launchOption = @"--enable-features=HappyEyeballsV3";
+#endif
         NSURL *profile = testProfile.length
             ? [NSURL fileURLWithPath:testProfile isDirectory:YES]
-            : [applicationSupport URLByAppendingPathComponent:@"Monkey Browser Preview" isDirectory:YES];
+            : [applicationSupport URLByAppendingPathComponent:profileName isDirectory:YES];
         NSURL *defaultProfile = [profile URLByAppendingPathComponent:@"Default" isDirectory:YES];
         BOOL firstLaunch = ![files fileExistsAtPath:[defaultProfile URLByAppendingPathComponent:@"Preferences"].path];
-        NSURL *seed = [bundle URLForResource:@"ServerCertificate" withExtension:nil];
         NSError *error = nil;
-        if (!seed || !InstallCertificates(seed, defaultProfile, &error)) {
+        if (!seed || !InstallProfileSeed(seed, defaultProfile, &error)) {
             return ShowError(@"Не удалось подготовить сертификаты Monkey Browser", error);
         }
 
@@ -55,7 +61,7 @@ int main(int argc, char *argv[]) {
         NSURL *home = [bundle URLForResource:@"welcome" withExtension:@"html"];
         NSMutableArray<NSString *> *arguments = [NSMutableArray arrayWithArray:@[
             executable.path, [@"--user-data-dir=" stringByAppendingString:profile.path],
-            @"--no-first-run", @"--no-default-browser-check", @"--enable-features=HappyEyeballsV3",
+            @"--no-first-run", @"--no-default-browser-check", launchOption,
         ]];
         BOOL opensPage = NO;
         for (int index = 1; index < argc; index++) {
@@ -68,8 +74,10 @@ int main(int argc, char *argv[]) {
 
         char **command = calloc(arguments.count + 1, sizeof(char *));
         if (!command) return EXIT_FAILURE;
-        for (NSUInteger i = 0; i < arguments.count; i++) command[i] = (char *)arguments[i].fileSystemRepresentation;
-        execv(executable.fileSystemRepresentation, command);
+        for (NSUInteger i = 0; i < arguments.count; i++) {
+            command[i] = (char *)[arguments objectAtIndex:i].fileSystemRepresentation;
+        }
+        execv(command[0], command);
         int launchError = errno;
         free(command);
         return ShowError(@"Не удалось запустить Monkey Browser",

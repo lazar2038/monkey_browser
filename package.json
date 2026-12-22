@@ -5,16 +5,17 @@
   "private": true,
   "description": "Браузер на Chromium с сертификатами НУЦ Минцифры для macOS",
   "author": "lazar2038",
-  "main": "app/main.cjs",
+  "main": "macOS/app/main.cjs",
   "engines": {
     "node": ">=22.12.0"
   },
   "scripts": {
     "start": "npm run build:trust && electron .",
-    "build:trust": "sh scripts/build-trust.sh",
-    "verify:certificates": "node scripts/verify-certificates.cjs",
-    "build:mac": "npm run verify:certificates && npm run build:trust && node scripts/package-mac.cjs",
-    "build:chromium-preview": "npm run verify:certificates && node scripts/package-chromium-preview.cjs"
+    "build:trust": "sh macOS/scripts/build-trust.sh",
+    "verify:certificates": "node macOS/scripts/verify-certificates.cjs",
+    "build:mac": "npm run verify:certificates && npm run build:trust && node macOS/scripts/package-mac.cjs",
+    "build:chromium-preview": "npm run verify:certificates && node macOS/scripts/package-chromium-preview.cjs",
+    "build:lion": "npm run verify:certificates && node macOS/scripts/package-chromium-preview.cjs --lion"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",

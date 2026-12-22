@@ -19,7 +19,7 @@ function certificateChain(certificate) {
   return chain;
 }
 
-function installNationalTrust(session, verifier = path.join(__dirname, '..', 'build', 'verify-tls')) {
+function installNationalTrust(session, verifier = path.join(__dirname, '..', '..', 'build', 'verify-tls')) {
   const { root, intermediates } = loadAuthorities();
   const rootDer = root.raw.toString('base64');
   let runningChecks = 0;

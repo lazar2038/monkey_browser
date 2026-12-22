@@ -1,58 +1,22 @@
-# Monkey Browser для macOS
+# Monkey Browser
 
-Monkey Browser с вкладками, поиском из адресной строки и отдельным профилем на Chromium 156.0.8078.129 (Electron 45.6.1). Сборка 0.1.1 предназначена для Intel Mac с macOS 14 Sonoma. Проверена на macOS 14.8.9.
-
-## Запуск
-
-Откройте `dist/Monkey-Browser-0.1.1-macOS-Intel.dmg` и перетащите `Monkey Browser.app` в «Программы». Приложение также можно запустить из `dist/Monkey Browser-darwin-x64/`. У этой локальной сборки подпись ad hoc. Для распространения с обычной проверкой Gatekeeper нужны Developer ID и нотарификация Apple.
-
-## Сборка
-
-Нужны Intel Mac, Node.js 22.12+ и Xcode Command Line Tools.
-
-```sh
-npm ci
-npm run build:mac
-```
-
-Для запуска из исходников используйте `npm start`. Установочный образ и приложение создаются в `dist/`.
-
-## Сертификаты НУЦ Минцифры
-
-В комплекте TLS RSA от 6 декабря 2026 года содержится один корневой сертификат `Russian Trusted Root CA` и два выпускающих сертификата `Russian Trusted Sub CA` (2022 и 2024). Источники и SHA-256 зафиксированы в [манифесте](assets/certificates/manifest.json). При сборке проверяются отпечатки, подписи и сроки действия всех трёх сертификатов. [Сертификаты на Госуслугах](https://www.gosuslugi.ru/crt).
-
-Обычные соединения проверяет Chromium. При ошибке неизвестного центра сертификации браузер может дополнительно проверить имя сайта и цепочку с помощью Security.framework macOS. Единственный дополнительный якорь доверия — встроенный корневой сертификат НУЦ. Выпускающие сертификаты только помогают построить цепочку. Проверка ограничена профилем Monkey Browser. Сборка поддерживает TLS RSA. Для соединений, требующих ГОСТ TLS, нужен движок с поддержкой ГОСТ.
-
-Чтобы обновить комплект, скачайте сертификаты с официальной страницы, сверьте SHA-256, обновите PEM-файлы и их манифест, затем повторите сборку. Обновления Chromium устанавливаются пересборкой с актуальным выпуском Electron.
-
-## Chromium Preview 0.2 для Intel Mac
-
-`npm run build:chromium-preview` собирает образ `dist/Monkey-Browser-0.2.1-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
-
-| Действие | Где открыть |
+| Платформа | Доступные версии |
 | --- | --- |
-| Управление расширениями Manifest V3 | `chrome://extensions/`. Для локального расширения включите режим разработчика и выберите «Загрузить распакованное». [Документация Manifest V3](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3) |
-| Консоль разработчика | `⌘⌥J`. Для всех панелей DevTools используйте `⌘⌥I`. [Сочетания клавиш](https://developer.chrome.com/docs/devtools/shortcuts) |
-| Импорт логинов и паролей из Chrome | Экспортируйте CSV в Chrome, затем в Preview откройте `chrome://password-manager/settings` и выберите «Импорт паролей». [Формат импорта](https://support.google.com/chrome/answer/13068232) |
-| Вход на сайты Google | Кнопка «Аккаунт Google» на стартовой странице ведёт на `accounts.google.com`. Google ограничивает доступ сторонних браузеров к Chrome Sync. [Ограничения Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) |
+| [iOS](iOS/) | Сборки для iPhone пока нет |
+| [macOS](macOS/) | Monkey Browser, Chromium Preview и Legacy для OS X Lion на Intel Mac |
+| [Windows](Windows/) | Сборки для Windows пока нет |
+| [Android](Android/) | Сборки для Android пока нет |
 
-Preview 0.2.1 добавляет встроенный справочник «Клавиши и DevTools» на стартовой странице. Вкладки, окна, адресная строка и действия DevTools используют нативные сочетания Chromium для macOS. При повторных запусках Chromium применяет настройки запуска профиля. [Сочетания Chrome для macOS](https://support.google.com/chrome/answer/157179?hl=ru), [реализация клавиш Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/mac/about_hotkeys_and_keycodes.md)
+## Сборка для Mac
 
-В панели DevTools доступны Network, Performance, Recorder, Elements, Console, Sources, Memory, Application, Security и Lighthouse. Через `⌘⇧P` при фокусе DevTools можно открыть дополнительные разделы, например Rendering, Coverage, Network conditions, Request conditions, CSS overview, Changes и WebAuthn. Для текущей ветки проверены журнал запроса в Network, экспортируемая трасса Performance и запись с повтором действия в Recorder. [Открытые исходники DevTools](https://github.com/ChromeDevTools/devtools-frontend), [палитра команд](https://developer.chrome.com/docs/devtools/command-menu/)
+Запускайте команды из корня репозитория. Установочные образы и приложения появятся в `dist/`.
 
-Firebug повлиял на инструменты разработчика. Основой ранней реализации Chrome DevTools был открытый WebKit Web Inspector. [История Chromium](https://blog.chromium.org/2018/09/10-years-of-chrome-devtools.html?version=published), [история Firebug](https://hacks.mozilla.org/2017/10/saying-goodbye-to-firebug/)
+| Версия | Система | Команда |
+| --- | --- | --- |
+| Monkey Browser 0.1.1 | macOS 14 Sonoma, Intel | `npm run build:mac` |
+| Monkey Browser Preview 0.2.1 | macOS 14 Sonoma, Intel | `npm run build:chromium-preview` |
+| Monkey Browser iOS 124 Legacy | OS X 10.7 Lion, Intel | `npm run build:lion` |
 
-Preview собран из ветки разработки Chromium. Обновления движка требуют пересборки образа. Его профиль отделён от версии 0.1.1 и от установленных браузеров. Для выпуска на стабильной ветке потребуется сборочная среда Chromium с полным Xcode и свободным дисковым пространством под исходники и зависимости. [Сборка Chromium для macOS](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md)
+Для Legacy рекомендуется OS X 10.7.5. Движок Chromium 124 устарел. Не вводите в этой версии пароли и платёжные данные.
 
-### Веб-стандарты и проверка совместимости
-
-В готовом Preview на macOS 14.8.9 проверены переход с `yandex.ru` на `dzen.ru`, доверие к цепочке НУЦ и отказ для самоподписанного сертификата. Проверены локальное расширение Manifest V3, стартовая страница Chrome Web Store, фронтенд DevTools, импорт синтетического CSV в хранилище паролей и открытие страницы входа Google. Выборочный прогон WPT дал 44 успешных теста для `URLSearchParams` и Fetch Headers ([ревизия WPT](https://github.com/web-platform-tests/wpt/tree/5b1610119463e24e1bd85746b390785d829a30ef)).
-
-| Область | Спецификации и способ проверки |
-| --- | --- |
-| Документы и адреса | HTML, DOM, URL и Fetch поддерживает Chromium. Для проверки используются соответствующие каталоги Web Platform Tests. [HTML](https://html.spec.whatwg.org/), [DOM](https://dom.spec.whatwg.org/), [URL](https://url.spec.whatwg.org/), [Fetch](https://fetch.spec.whatwg.org/) |
-| Отображение и выполнение кода | CSS обрабатывает Blink, JavaScript выполняет V8. Для проверки применяются тесты CSS и Test262. [W3C CSS](https://www.w3.org/TR/?tag=css), [ECMA-262](https://ecma-international.org/publications-and-standards/standards/ecma-262/), [Test262](https://github.com/tc39/test262) |
-| Сеть и доверие | HTTP, TLS, WebSocket и cookies относятся к сетевому стеку Chromium. В Monkey Browser дополнительно проверяются переход с IPv6 на IPv4, редиректы и цепочка НУЦ в свежем профиле. [HTTP RFC 9110](https://www.rfc-editor.org/rfc/rfc9110), [TLS RFC 8446](https://www.rfc-editor.org/rfc/rfc8446), [WebSocket RFC 6455](https://www.rfc-editor.org/rfc/rfc6455), [Cookies RFC 6265](https://www.rfc-editor.org/rfc/rfc6265) |
-| Изоляция сайтов и расширения | Проверяются CSP, изоляция origin и разрешения Manifest V3. W3C WebExtensions Community Group разрабатывает общий набор API расширений. [CSP](https://www.w3.org/TR/CSP3/), [WebExtensions CG](https://www.w3.org/community/webextensions/), [WPT](https://web-platform-tests.org/) |
-
-Результаты отдельного теста подтверждают конкретный сценарий в конкретной сборке. Для оценки полного покрытия нужны результаты полного прогона WPT и регрессионных тестов Chromium по выбранной ветке и платформе.
+[Установка и сборка на Mac](macOS/README.md) · [Сертификаты НУЦ](assets/certificates/manifest.json)

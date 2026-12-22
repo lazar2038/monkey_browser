@@ -2,7 +2,7 @@ const { X509Certificate } = require('node:crypto');
 const { readFileSync } = require('node:fs');
 const path = require('node:path');
 
-const directory = path.join(__dirname, '..', 'assets', 'certificates');
+const directory = path.join(__dirname, '..', '..', 'assets', 'certificates');
 const manifest = require(path.join(directory, 'manifest.json'));
 
 function loadAuthorities() {

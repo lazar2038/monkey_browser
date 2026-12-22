@@ -4,9 +4,9 @@ const os = require('node:os');
 const path = require('node:path');
 const { packager } = require('@electron/packager');
 const { FuseV1Options, FuseVersion, flipFuses } = require('@electron/fuses');
-const pkg = require('../package.json');
+const pkg = require('../../package.json');
 
-const root = path.resolve(__dirname, '..');
+const root = path.resolve(__dirname, '../..');
 const output = path.join(root, 'dist');
 
 function run(program, args) {
@@ -38,7 +38,11 @@ async function build() {
     icon,
     overwrite: true,
     asar: true,
-    ignore: [/^\/(?:node_modules|build|dist|native|scripts)(?:\/|$)/, /^\/README\.md$/, /^\/package-lock\.json$/],
+    ignore: [
+      /^\/(?:node_modules|build|dist|Android|Windows|iOS)(?:\/|$)/,
+      /^\/macOS\/(?:native|scripts)(?:\/|$)/,
+      /^\/(?:macOS\/)?README\.md$/, /^\/package-lock\.json$/,
+    ],
     extraResource: path.join(root, 'build', 'verify-tls'),
   });
   const bundle = path.join(directory, `${pkg.productName}.app`);
