@@ -39,10 +39,13 @@ int main(int argc, char *argv[]) {
 #ifdef MONKEY_LION
         // Keep the original profile across product renames.
         NSString *profileName = @"Monkey Browser Lion";
+#else
+        NSString *profileName = [bundle objectForInfoDictionaryKey:@"CFBundleName"];
+#endif
+#if defined(MONKEY_LION) || defined(MONKEY_LEGACY_PREFS)
         NSURL *seed = [bundle URLForResource:@"Preferences" withExtension:nil];
         NSString *launchOption = @"--disable-sync";
 #else
-        NSString *profileName = [bundle objectForInfoDictionaryKey:@"CFBundleName"];
         NSURL *seed = [bundle URLForResource:@"ServerCertificate" withExtension:nil];
         NSString *launchOption = @"--enable-features=HappyEyeballsV3";
 #endif

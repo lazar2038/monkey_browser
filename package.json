@@ -15,7 +15,13 @@
     "verify:certificates": "node macOS/scripts/verify-certificates.cjs",
     "build:mac": "npm run verify:certificates && npm run build:trust && node macOS/scripts/package-mac.cjs",
     "build:chromium-preview": "npm run verify:certificates && node macOS/scripts/package-chromium-preview.cjs",
-    "build:lion": "npm run verify:certificates && node macOS/scripts/package-chromium-preview.cjs --lion"
+    "build:lion": "npm run verify:certificates && node macOS/scripts/package-chromium-preview.cjs --lion",
+    "build:mac:releases": "npm run verify:certificates && node macOS/scripts/build-releases.cjs",
+    "build:windows": "python3 Windows/build.py",
+    "build:android": "node Android/build.cjs",
+    "build:ios": "python3 iOS/build.py",
+    "build:ios:experimental": "python3 iOS/build.py --clt-experimental",
+    "catalog": "node scripts/catalog.cjs"
   },
   "devDependencies": {
     "@electron/fuses": "2.1.3",

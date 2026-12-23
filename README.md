@@ -1,22 +1,42 @@
 # Monkey Browser
 
-| Платформа | Доступные версии |
-| --- | --- |
-| [iOS](iOS/) | Сборки для iPhone пока нет |
-| [macOS](macOS/) | Monkey Browser, Chromium Preview и Legacy для OS X Lion на Intel Mac |
-| [Windows](Windows/) | Сборки для Windows пока нет |
-| [Android](Android/) | Сборки для Android пока нет |
+В репозитории четыре проекта. Из их общего для каждой платформы кода собираются 45 тестовых пакетов для 44 версий ОС. Для macOS 14 есть две редакции. В каталог входят 31 пакет для Mac, Windows и Android и 14 экспериментальных архивов iOS без подписи.
 
-## Сборка для Mac
-
-Запускайте команды из корня репозитория. Установочные образы и приложения появятся в `dist/macOS/`.
-
-| Версия | Система | Команда |
+| Платформа | Версии ОС | Что получается |
 | --- | --- | --- |
-| Monkey Browser 0.1.2 | macOS 14 Sonoma, Intel | `npm run build:mac` |
-| Monkey Browser Preview 0.2.2 | macOS 14 Sonoma, Intel | `npm run build:chromium-preview` |
-| Monkey Browser iOS 124 Legacy | OS X 10.7 Lion, Intel | `npm run build:lion` |
+| [macOS](macOS/) | 10.7, 10.12–10.15, 11–15, 26, 27 | 3 DMG и 10 ZIP. Intel до 15 включительно, Apple Silicon для 26 и 27 |
+| [Windows](Windows/) | XP, Vista, 7, 8, 8.1, 10, 11 | 7 ZIP с загрузчиками и движком. x86 до 8.1 включительно, x64 для 10 и 11 |
+| [Android](Android/) | 7–17 | 11 APK с тестовой подписью. Используется WebView устройства |
+| [iOS](iOS/) | 7–18, 26, 27 | 14 экспериментальных ARM64 IPA. Для iPhone 5s предусмотрены цели iOS 7–12 |
 
-Для Legacy рекомендуется OS X 10.7.5. Движок Chromium 124 устарел. Не вводите в этой версии пароли и платёжные данные.
+**Установка на iPhone пока недоступна.** Для сборки на устройство нужны совместимые Xcode и iPhoneOS SDK, профиль подготовки и подпись Apple. [Проект Xcode](iOS/MonkeyBrowser.xcodeproj/) лежит в разделе iOS. Версия с названием «Monkey Browser iOS 124 Legacy» предназначена для Mac с OS X Lion.
 
-[Установка и сборка на Mac](macOS/README.md) · [Сертификаты НУЦ](assets/certificates/manifest.json)
+## Вход в Google
+
+На стартовой странице выберите **«Войти в Google»**. В версии Electron для Mac используйте меню **Google** или ⌘⌥G. Проверьте адрес `https://accounts.google.com/`. После входа открывайте Gmail, Диск и другие сервисы через то же меню или стартовую страницу.
+
+В сборках на Chromium для Mac и Windows авторизация проходит в профиле браузера. В Electron сеанс хранится в отдельном комплектном Chromium, на Android — в выбранном браузере, на iPhone — в окне Safari или в Safari. Эти сеансы не переносятся во встроенные вкладки. Google [может ограничить вход](https://support.google.com/accounts/answer/7675428?hl=ru). [Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) не поддерживается.
+
+На Intel Mac с Sonoma проверено открытие формы входа в сборках для Mac до версии 14 включительно. Реальный аккаунт в тестах не использовался. Проверки файлов, подписей и маршрутизации ссылок описаны в разделах платформ. Запуск на остальных системах требует проверки. На устаревших системах и движках не вводите пароли и платёжные данные.
+
+## Сборка из исходников
+
+Выполняйте команды из корня проекта на Mac. Установите Node.js 22.12+ и выполните `npm ci`. Дополнительные инструменты и команды для отдельных версий перечислены в разделах платформы.
+
+| Команда | Результат |
+| --- | --- |
+| `npm run build:lion` | OS X 10.7 Lion |
+| `npm run build:mac:releases` | ZIP для 10.12–10.15, 11–13, 15, 26 и 27 |
+| `npm run build:mac` и `npm run build:chromium-preview` | Две редакции для Sonoma |
+| `npm run build:windows` | Все версии Windows |
+| `npm run build:android` | Все версии Android |
+| `npm run build:ios:experimental` | Экспериментальные архивы без подписи с Command Line Tools |
+| `npm run build:ios -- 15 16` | Пример компиляции с Xcode и совместимым iPhoneOS SDK |
+
+## Локальный каталог
+
+Файлы сборок сохраняются в `dist/<платформа>/` вне Git. После сборки всех тестовых пакетов выполните `npm run catalog` и откройте `dist/index.html`. У каждой версии есть ссылка на файл, команда сборки и SHA-256. Для архива `dist/Monkey-Browser-Source.zip` берётся текущий коммит Git. Движки и инструменты сборки скачиваются отдельно.
+
+Для автоматической обработки используйте `dist/versions.json`. Проверить все пакеты и архив исходников можно командой `(cd dist && shasum -a 256 -c SHA256SUMS)`.
+
+[Сертификаты НУЦ для Mac](assets/certificates/manifest.json)

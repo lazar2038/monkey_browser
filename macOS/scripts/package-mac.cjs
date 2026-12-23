@@ -40,7 +40,7 @@ async function build() {
     overwrite: true,
     asar: true,
     ignore: [
-      /^\/(?:node_modules|build|dist|Android|Windows|iOS)(?:\/|$)/,
+      /^\/(?:node_modules|build|dist|scripts|Android|Windows|iOS)(?:\/|$)/,
       /^\/macOS\/(?:native|scripts)(?:\/|$)/,
       /^\/(?:macOS\/)?README\.md$/, /^\/package-lock\.json$/,
     ],

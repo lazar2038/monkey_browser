@@ -11,20 +11,12 @@ const output = path.join(root, 'dist', 'macOS');
 const build = path.join(root, 'build');
 const previewVersion = '0.2.2';
 const lion = process.argv.includes('--lion');
-const chromium = lion ? {
-  version: '124.0.6367.207.1',
-  archive: 'chromium-legacy-124.0.6367.207.1.tar.xz',
-  url: 'https://github.com/blueboxd/chromium-legacy/releases/download/stable/124.0.6367.207.1.tar.xz',
-  directory: '124.0.6367.207.1',
-  sha256: '376e4ba89deef2defecbeffb5a21072f11974b390daa4d3e87b6299bf19721af',
-} : {
-  version: '161.0.8204.0',
-  archive: 'chromium-mac-1763781.zip',
-  url: 'https://storage.googleapis.com/chromium-browser-snapshots/Mac/1763781/chrome-mac.zip',
-  directory: 'chrome-mac',
-  sha256: 'f807459042e976f2ae79a62dbbcfe9c540f5591e93ffb62cd046379c6fed0eeb',
-};
-const minimum = lion ? '10.7' : '14.0';
+const targets = require('./targets.cjs');
+const release = process.argv.find(arg => arg.startsWith('--target='))?.slice(9);
+const chromium = release === undefined ? (lion ? targets.lion : targets.intel) : targets.releases.get(release);
+if (!chromium || (release && lion)) throw new Error('Неизвестная или несовместимая цель сборки macOS');
+const minimum = release ? (release.includes('.') ? release : release + '.0') : lion ? '10.7' : '14.0';
+const legacyPrefs = parseInt(chromium.version) <= 128;
 
 function run(program, args) {
   execFileSync(program, args, { stdio: 'inherit' });
@@ -52,8 +44,8 @@ function seedCertificates(database) {
   ` });
 }
 
-function seedLionPreferences(resources) {
-  // Chromium 124 reads additional CAs from the profile, before ServerCertificate existed.
+function seedLegacyPreferences(resources) {
+  // Older Chromium builds read additional CAs from the profile.
   const { root, intermediates } = loadAuthorities();
   const preferences = {
     certificates: {
@@ -80,12 +72,12 @@ function verifyLionBinaries(bundle) {
 }
 
 async function packagePreview(embedResources) {
-  const edition = embedResources ? 'Google' : lion ? 'Lion' : 'Preview';
-  const product = lion ? 'Monkey Browser iOS 124 Legacy' : `Monkey Browser ${edition}`;
+  const edition = release ? 'Mac' + release.replace('.', '') : embedResources ? 'Google' : lion ? 'Lion' : 'Preview';
+  const product = release ? `Monkey Browser macOS ${release}` : lion ? 'Monkey Browser iOS 124 Legacy' : `Monkey Browser ${edition}`;
   const executable = `MonkeyBrowser${edition}`;
   const bundleName = `${product}.app`;
-  if (process.platform !== 'darwin' || process.arch !== 'x64') {
-    throw new Error('Для сборки нужен Intel Mac');
+  if (process.platform !== 'darwin') {
+    throw new Error('Для сборки нужен Mac');
   }
   mkdirSync(build, { recursive: true });
   mkdirSync(output, { recursive: true });
@@ -100,7 +92,7 @@ async function packagePreview(embedResources) {
       copyFileSync(download, cache);
     }
     await verifyArchive(cache);
-    if (lion) {
+    if (chromium === targets.lion) {
       run('/usr/bin/tar', ['-x', '--no-acls', '--no-xattrs', '-f', cache, '-C', temporary]);
     } else {
       run('/usr/bin/ditto', ['-x', '-k', cache, temporary]);
@@ -116,6 +108,11 @@ async function packagePreview(embedResources) {
     const runtimeInfo = path.join(runtime, 'Contents', 'Info.plist');
     const version = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print :CFBundleShortVersionString', runtimeInfo], { encoding: 'utf8' }).trim();
     if (version !== chromium.version) throw new Error(`Неожиданная версия Chromium ${version}`);
+    const engineMin = execFileSync('/usr/libexec/PlistBuddy', ['-c', 'Print :LSMinimumSystemVersion', runtimeInfo], { encoding: 'utf8' }).trim();
+    if (engineMin.localeCompare(minimum, 'en', { numeric: true }) > 0) {
+      throw new Error(`Chromium требует macOS ${engineMin}, цель ${minimum}`);
+    }
+    run('/usr/bin/lipo', [path.join(runtime, 'Contents', 'MacOS', 'Chromium'), '-verify_arch', chromium.arch]);
 
     const iconSet = path.join(temporary, 'monkey.iconset');
     const iconTool = path.join(temporary, 'make-icon');
@@ -130,12 +127,17 @@ async function packagePreview(embedResources) {
     mkdirSync(start);
     const welcome = lion ? 'welcome-lion.html' : 'welcome.html';
     const html = readFileSync(path.join(macOS, 'app', 'native-ui', welcome), 'utf8');
-    writeFileSync(path.join(start, 'welcome.html'), html.replaceAll('Monkey Browser Preview', product));
+    const details = release
+      ? `<p>Chromium ${chromium.version} · ${chromium.arch === 'arm64' ? 'Apple Silicon' : 'Intel Mac'}</p>`
+        + (parseInt(chromium.version) < 161 ? '<p class="notice">Устаревшая версия для тестов. Не вводите пароли и платёжные данные.</p>' : '')
+      : '';
+    writeFileSync(path.join(start, 'welcome.html'), html.replaceAll('Monkey Browser Preview', product)
+      .replace('</h1>', '</h1>' + details));
     for (const file of ['manifest.json', 'welcome.css', 'shortcuts.html', 'shortcuts.css']) {
       copyFileSync(path.join(macOS, 'app', 'native-ui', file), path.join(start, file));
     }
     copyFileSync(path.join(__dirname, 'chromium-license.txt'), path.join(resources, 'LICENSE-Chromium.txt'));
-    if (lion) seedLionPreferences(resources);
+    if (legacyPrefs) seedLegacyPreferences(resources);
     else seedCertificates(path.join(resources, 'ServerCertificate'));
 
     writeFileSync(path.join(bundle, 'Contents', 'Info.plist'), `<?xml version="1.0" encoding="UTF-8"?>
@@ -155,7 +157,8 @@ async function packagePreview(embedResources) {
     const flags = lion
       ? ['-DMONKEY_LION', '-Wl,-ld_classic', '-fno-objc-arc', '-Werror=unguarded-availability']
       : ['-fobjc-arc'];
-    run('/usr/bin/xcrun', ['clang', '-arch', 'x86_64', `-mmacosx-version-min=${minimum}`, ...flags,
+    if (legacyPrefs && !lion) flags.push('-DMONKEY_LEGACY_PREFS');
+    run('/usr/bin/xcrun', ['clang', '-arch', chromium.arch, `-mmacosx-version-min=${minimum}`, ...flags,
       '-Wall', '-Wextra', '-Werror', '-framework', 'AppKit', path.join(macOS, 'native', 'launch-chromium.m'),
       '-o', path.join(executableDir, executable)]);
     if (lion) verifyLionBinaries(bundle);
@@ -166,6 +169,19 @@ async function packagePreview(embedResources) {
     run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
     if (embedResources) {
       run('/usr/bin/ditto', [bundle, path.join(embedResources, bundleName)]);
+      return;
+    }
+    if (release) {
+      const binary = path.join(executableDir, executable);
+      run('/usr/bin/lipo', [binary, '-verify_arch', chromium.arch]);
+      const header = execFileSync('/usr/bin/xcrun', ['vtool', '-show-build', binary], { encoding: 'utf8' });
+      if (/(?:minos|version)\s+([\d.]+)/.exec(header)?.[1] !== minimum) throw new Error('Неверная версия загрузчика');
+      const name = `Monkey-Browser-${previewVersion}-macOS-${release}-${chromium.arch}.zip`;
+      const zip = path.join(temporary, name);
+      run('/usr/bin/ditto', ['-c', '-k', '--keepParent', '--zlibCompressionLevel', '1', bundle, zip]);
+      run('/usr/bin/unzip', ['-tq', zip]);
+      copyFileSync(zip, path.join(output, name));
+      console.log(name);
       return;
     }
     const staging = path.join(temporary, 'dmg');

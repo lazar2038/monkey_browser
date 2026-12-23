@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>Сборки · Monkey Browser</title>
+<style>
+:root { color-scheme: dark; font: 16px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif; color:#f4f6fc; background:#111925; --amber:#f4c881; --rule:#324359; --muted:#b1bfd2 }
+* { box-sizing:border-box }
+body { margin:0 auto; max-width:1040px; padding:48px 32px 96px }
+a { color:var(--amber); text-underline-offset:4px }
+a:hover,summary:hover { color:#ffe0ac }
+a:focus-visible,summary:focus-visible { outline:2px solid var(--amber); outline-offset:4px }
+header strong { display:flex; gap:12px; align-items:center; font-size:19px; letter-spacing:-.03em }
+b { background:var(--amber); color:#111925; font-size:23px; font-weight:900; width:40px; height:40px; border-radius:12px; display:grid; place-items:center }
+h1 { margin:24px 0 12px; font-size:clamp(36px,6vw,58px); line-height:1.1; letter-spacing:-.045em }
+p { max-width:800px; margin:0 0 20px; color:var(--muted) }
+header p,nav { display:flex; flex-wrap:wrap; gap:6px 24px; align-items:center; font-size:15px }
+nav { position:sticky; top:0; padding:15px 0; background:#111925; border-block:1px solid var(--rule); z-index:1 }
+nav a { color:#f4f6fc; font-weight:650; text-decoration:none }
+section { scroll-margin-top:76px; margin-top:44px }
+h2 { display:flex; align-items:center; gap:12px; margin:0 0 10px; font-size:32px; letter-spacing:-.03em }
+h2 span { font-size:15px; color:var(--amber); letter-spacing:0 }
+ul { margin:0; padding:0; border:1px solid var(--rule); border-radius:14px; background:#192535 }
+li { display:grid; grid-template-columns:1fr auto; align-items:center; gap:6px 14px; padding:18px 22px }
+li+li { border-top:1px solid var(--rule) }
+li strong { font-size:18px; margin-right:14px }
+small,summary { color:var(--muted); font-size:14px }
+.file { padding:8px 14px; border-radius:8px; background:#283850; text-decoration:none; font-weight:600; font-size:14px }
+.file:hover { background:#384a62 }
+details { grid-column:span 2; min-width:0 }
+summary { cursor:pointer; width:fit-content; font-size:13px }
+code { display:block; overflow-wrap:anywhere; margin-top:10px; font-size:13px; color:#d2deed }
+#iOS p,aside { color:var(--amber) }
+aside { font-size:14px; margin:22px 0 }
+@media(max-width:620px) { body { padding:24px 16px 70px } small { display:block } li { padding:16px 12px } .file { padding:8px; font-size:13px } nav { gap:8px 16px; font-size:14px } }
+</style>
+</head>
+<body>
+<header><strong><b>M</b> Monkey Browser</strong>
+<h1>Сборки браузера</h1>
+<p>{{count}} пакетов <a href="Monkey-Browser-Source.zip" download>Исходники · {{hash}}</a>
+<a href="SHA256SUMS" download>Контрольные суммы</a><a href="versions.json" download>Список JSON</a></p>
+</header>
+<nav aria-label="Платформы">{{nav}}</nav>
+<aside>Сборки для тестирования. На устаревших системах не вводите пароли и платёжные данные. Вход в аккаунт может ограничивать Google. IPA для iPhone без подписи нельзя установить.</aside>
+<main>{{sections}}</main>
+</body>
+</html>
