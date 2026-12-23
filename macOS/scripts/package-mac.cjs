@@ -5,9 +5,10 @@ const path = require('node:path');
 const { packager } = require('@electron/packager');
 const { FuseV1Options, FuseVersion, flipFuses } = require('@electron/fuses');
 const pkg = require('../../package.json');
+const { packagePreview } = require('./package-chromium-preview.cjs');
 
 const root = path.resolve(__dirname, '../..');
-const output = path.join(root, 'dist');
+const output = path.join(root, 'dist', 'macOS');
 
 function run(program, args) {
   execFileSync(program, args, { stdio: 'inherit' });
@@ -47,6 +48,7 @@ async function build() {
   });
   const bundle = path.join(directory, `${pkg.productName}.app`);
   const resources = path.join(bundle, 'Contents', 'Resources');
+  await packagePreview(resources);
   for (const notice of ['LICENSE', 'LICENSES.chromium.html']) {
     copyFileSync(path.join(directory, notice), path.join(resources, notice));
   }

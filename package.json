@@ -1,7 +1,7 @@
 {
   "name": "monkey-browser",
   "productName": "Monkey Browser",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "private": true,
   "description": "Браузер на Chromium с сертификатами НУЦ Минцифры для macOS",
   "author": "lazar2038",

@@ -1,0 +1,6 @@
+{
+  "name": "Monkey Browser — новая вкладка",
+  "manifest_version": 3,
+  "version": "1.0",
+  "chrome_url_overrides": { "newtab": "welcome.html" }
+}

@@ -58,10 +58,13 @@ int main(int argc, char *argv[]) {
 
         NSURL *runtime = [bundle URLForResource:@"Chromium" withExtension:@"app"];
         NSURL *executable = [runtime URLByAppendingPathComponent:@"Contents/MacOS/Chromium"];
-        NSURL *home = [bundle URLForResource:@"welcome" withExtension:@"html"];
+        NSURL *start = [bundle URLForResource:@"Start" withExtension:nil];
+        NSURL *home = [start URLByAppendingPathComponent:@"welcome.html"];
         NSMutableArray<NSString *> *arguments = [NSMutableArray arrayWithArray:@[
             executable.path, [@"--user-data-dir=" stringByAppendingString:profile.path],
             @"--no-first-run", @"--no-default-browser-check", launchOption,
+            [@"--load-extension=" stringByAppendingString:start.path],
+            [@"--homepage=" stringByAppendingString:home.absoluteString],
         ]];
         BOOL opensPage = NO;
         for (int index = 1; index < argc; index++) {

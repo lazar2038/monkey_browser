@@ -96,6 +96,9 @@ h1 { margin: 0 0 22px; font-size: clamp(25px, 4.5vw, 42px); letter-spacing: -0.0
   font-size: 13px;
 }
 .shortcuts button:hover { border-color: var(--accent); }
+.toolbar .google, .shortcuts .google { background: var(--accent); color: var(--page); font-weight: 650; }
+.toolbar .google:hover, .shortcuts .google:hover { background: #ffda9d; }
+.google-note { color: var(--muted); font-size: 13px; margin: 12px 0 24px; }
 .shortcuts span { margin-left: 5px; color: var(--accent); }
 .error-content { width: min(100%, 520px); }
 .error-content h1 { font-size: 28px; }

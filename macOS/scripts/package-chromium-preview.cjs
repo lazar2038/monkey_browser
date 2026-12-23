@@ -1,15 +1,15 @@
 const { execFileSync } = require('node:child_process');
 const { createHash } = require('node:crypto');
-const { createReadStream, copyFileSync, existsSync, mkdirSync, mkdtempSync, renameSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
+const { createReadStream, copyFileSync, existsSync, mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, symlinkSync, writeFileSync } = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
 const { loadAuthorities } = require('../app/authorities.cjs');
 
 const macOS = path.join(__dirname, '..');
 const root = path.join(macOS, '..');
-const output = path.join(root, 'dist');
+const output = path.join(root, 'dist', 'macOS');
 const build = path.join(root, 'build');
-const previewVersion = '0.2.1';
+const previewVersion = '0.2.2';
 const lion = process.argv.includes('--lion');
 const chromium = lion ? {
   version: '124.0.6367.207.1',
@@ -24,11 +24,7 @@ const chromium = lion ? {
   directory: 'chrome-mac',
   sha256: 'f807459042e976f2ae79a62dbbcfe9c540f5591e93ffb62cd046379c6fed0eeb',
 };
-const edition = lion ? 'Lion' : 'Preview';
-const product = lion ? 'Monkey Browser iOS 124 Legacy' : 'Monkey Browser Preview';
-const executable = `MonkeyBrowser${edition}`;
 const minimum = lion ? '10.7' : '14.0';
-const bundleName = `${product}.app`;
 
 function run(program, args) {
   execFileSync(program, args, { stdio: 'inherit' });
@@ -83,7 +79,11 @@ function verifyLionBinaries(bundle) {
   console.log(`OS X 10.7 x86_64: проверено файлов Mach-O: ${files.length}`);
 }
 
-async function packagePreview() {
+async function packagePreview(embedResources) {
+  const edition = embedResources ? 'Google' : lion ? 'Lion' : 'Preview';
+  const product = lion ? 'Monkey Browser iOS 124 Legacy' : `Monkey Browser ${edition}`;
+  const executable = `MonkeyBrowser${edition}`;
+  const bundleName = `${product}.app`;
   if (process.platform !== 'darwin' || process.arch !== 'x64') {
     throw new Error('Для сборки нужен Intel Mac');
   }
@@ -126,10 +126,13 @@ async function packagePreview() {
     run('/usr/bin/plutil', ['-replace', 'CFBundleName', '-string', product, runtimeInfo]);
     run('/usr/bin/plutil', ['-replace', 'CFBundleDisplayName', '-string', product, runtimeInfo]);
 
+    const start = path.join(resources, 'Start');
+    mkdirSync(start);
     const welcome = lion ? 'welcome-lion.html' : 'welcome.html';
-    copyFileSync(path.join(macOS, 'app', 'native-ui', welcome), path.join(resources, 'welcome.html'));
-    for (const file of ['welcome.css', 'shortcuts.html', 'shortcuts.css']) {
-      copyFileSync(path.join(macOS, 'app', 'native-ui', file), path.join(resources, file));
+    const html = readFileSync(path.join(macOS, 'app', 'native-ui', welcome), 'utf8');
+    writeFileSync(path.join(start, 'welcome.html'), html.replaceAll('Monkey Browser Preview', product));
+    for (const file of ['manifest.json', 'welcome.css', 'shortcuts.html', 'shortcuts.css']) {
+      copyFileSync(path.join(macOS, 'app', 'native-ui', file), path.join(start, file));
     }
     copyFileSync(path.join(__dirname, 'chromium-license.txt'), path.join(resources, 'LICENSE-Chromium.txt'));
     if (lion) seedLionPreferences(resources);
@@ -161,6 +164,10 @@ async function packagePreview() {
     run('/usr/bin/codesign', [...sign, ...(lion ? [] : ['--deep']), runtime]);
     run('/usr/bin/codesign', [...sign, bundle]);
     run('/usr/bin/codesign', ['--verify', '--deep', '--strict', bundle]);
+    if (embedResources) {
+      run('/usr/bin/ditto', [bundle, path.join(embedResources, bundleName)]);
+      return;
+    }
     const staging = path.join(temporary, 'dmg');
     mkdirSync(staging);
     run('/usr/bin/ditto', [bundle, path.join(staging, bundleName)]);
@@ -179,4 +186,7 @@ async function packagePreview() {
   }
 }
 
-packagePreview().catch(error => { console.error(error); process.exitCode = 1; });
+module.exports = { packagePreview };
+if (require.main === module) {
+  packagePreview().catch(error => { console.error(error); process.exitCode = 1; });
+}

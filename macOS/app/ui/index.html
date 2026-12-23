@@ -21,12 +21,21 @@
       <span class="insecure" id="insecure" hidden>HTTP</span>
       <input id="address" aria-label="Адрес или поисковый запрос" placeholder="Введите адрес или запрос" aria-keyshortcuts="Meta+L" autocomplete="off" spellcheck="false">
       <button class="go" type="submit">Открыть</button>
+      <button class="go google" type="button" data-action="google-login" aria-label="Войти в Google" title="Войти в Google в отдельном окне (⌘⌥G)">Google</button>
     </form>
   </header>
   <main id="home">
     <div class="home-content">
       <div class="mark" aria-hidden="true">M</div>
       <h1>Monkey Browser</h1>
+      <div class="shortcuts" aria-label="Сервисы Google">
+        <button class="google" type="button" data-action="google-login">Войти в Google</button>
+        <button type="button" data-action="google-gmail">Gmail</button>
+        <button type="button" data-action="google-drive">Диск</button>
+        <button type="button" data-action="google-docs">Документы</button>
+        <button type="button" data-action="google-youtube">YouTube</button>
+      </div>
+      <p class="google-note">Сервисы Google открываются в отдельном окне с общим профилем.</p>
       <div class="shortcuts" aria-label="Быстрые ссылки">
         <button type="button" data-url="https://www.gosuslugi.ru/">Госуслуги <span aria-hidden="true">↗</span></button>
         <button type="button" data-url="https://nuc.voskhod.ru/">Удостоверяющий центр <span aria-hidden="true">↗</span></button>

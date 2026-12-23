@@ -1,4 +1,5 @@
-const { app, BrowserWindow, WebContentsView, Menu, ipcMain, protocol, net, session } = require('electron');
+const { app, BrowserWindow, WebContentsView, Menu, ipcMain, protocol, net, session, dialog, shell } = require('electron');
+const { spawn } = require('node:child_process');
 const path = require('node:path');
 const { pathToFileURL } = require('node:url');
 const { installNationalTrust } = require('./trust.cjs');
@@ -9,6 +10,28 @@ const WEB_PREFERENCES = { sandbox: true, contextIsolation: true, nodeIntegration
 const BROWSER_PARTITION = 'persist:sites';
 const TOOLBAR_HEIGHT = 106;
 const MAX_TABS = 32;
+const GOOGLE = new Map([
+  ['google-login', ['Войти в Google', 'https://accounts.google.com/ServiceLogin?continue=https%3A%2F%2Fmyaccount.google.com%2F']],
+  ['google-gmail', ['Gmail', 'https://mail.google.com/']],
+  ['google-drive', ['Диск', 'https://drive.google.com/']],
+  ['google-docs', ['Документы', 'https://docs.google.com/']],
+  ['google-youtube', ['YouTube', 'https://www.youtube.com/']],
+]);
+
+// Keep sign-in and service tabs together in a full browser. Never move cookies
+// or forward a renderer-provided URL into the companion process.
+function openGoogle(action) {
+  const [, url] = GOOGLE.get(action);
+  const report = () => dialog.showErrorBox('Monkey Browser', 'Не удалось открыть сервис Google.');
+  if (!app.isPackaged) {
+    shell.openExternal(url).catch(report);
+    return;
+  }
+  const executable = path.join(process.resourcesPath, 'Monkey Browser Google.app', 'Contents', 'MacOS', 'MonkeyBrowserGoogle');
+  const child = spawn(executable, [url], { detached: true, stdio: 'ignore' });
+  child.once('error', report);
+  child.unref();
+}
 
 // Keep IPv4 available when an IPv6 TCP connection fails during TLS.
 const enabledFeatures = app.commandLine.getSwitchValue('enable-features');
@@ -225,6 +248,7 @@ function showPageMenu(tab, params) {
 }
 
 function browserCommand(action, value) {
+  if (GOOGLE.has(action)) return openGoogle(action);
   const web = activeTab?.view?.webContents;
   switch (action) {
     case 'new-tab': makeTab(); break;
@@ -282,8 +306,6 @@ app.whenReady().then(() => {
   sites.setPermissionCheckHandler(() => false);
   sites.setPermissionRequestHandler((_contents, _permission, done) => done(false));
   sites.setDevicePermissionHandler(() => false);
-  const userAgent = sites.getUserAgent().replace(/\s(?:Electron|MonkeyBrowser|monkey-browser)\/[^\s]+/gi, '');
-  sites.setUserAgent(userAgent);
   const verifier = app.isPackaged ? path.join(process.resourcesPath, 'verify-tls') : undefined;
   installNationalTrust(sites, verifier);
 
@@ -296,6 +318,8 @@ app.whenReady().then(() => {
     { role: 'appMenu', label: 'Monkey Browser' },
     { label: 'Файл', submenu: [menuAction('Новая вкладка', 'Cmd+T', 'new-tab'), menuAction('Закрыть вкладку', 'Cmd+W', 'close-tab')] },
     { role: 'editMenu', label: 'Правка' },
+    { label: 'Google', submenu: Array.from(GOOGLE, ([action, [label]]) =>
+      menuAction(label, action === 'google-login' ? 'Cmd+Alt+G' : undefined, action)) },
     { label: 'Вид', submenu: [
       menuAction('Адресная строка', 'Cmd+L', 'focus-address'), menuAction('Обновить', 'Cmd+R', 'reload'),
       menuAction('Назад', 'Cmd+[', 'back'), menuAction('Вперёд', 'Cmd+]', 'forward'),

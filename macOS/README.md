@@ -2,15 +2,23 @@
 
 [Все платформы](../README.md) · [Приложение](app/) · [Нативный код](native/) · [Скрипты сборки](scripts/)
 
-Выполняйте команды из корня репозитория. Пути к `dist/` и `build/` указаны относительно него.
+Выполняйте команды из корня репозитория. Пути к `dist/macOS/` и `build/` указаны относительно него.
 
-## Monkey Browser 0.1.1
+## Вход в Google
 
-Monkey Browser с вкладками, поиском из адресной строки и отдельным профилем на Chromium 156.0.8078.129 (Electron 45.6.1). Сборка 0.1.1 предназначена для Intel Mac с macOS 14 Sonoma. Проверена на macOS 14.8.9.
+В Preview и Legacy откройте новую вкладку (⌘T) и выберите «Войти в Google». Стартовая страница загружается из комплекта браузера как расширение без разрешений. Обычная домашняя страница доступна по ⌘⇧H. В режиме инкогнито Chromium может показывать собственную новую вкладку.
+
+В Monkey Browser 0.1.2 используйте кнопку Google справа от адреса, меню Google или ⌘⌥G. Установленная версия запускает отдельное окно комплектного Chromium с профилем `~/Library/Application Support/Monkey Browser Google`. В нём открываются вход, Gmail, Диск, Документы и YouTube. Обычные вкладки Electron не получают cookies этого профиля. При разработке через `npm start` ссылки открывает системный браузер. [Почему Google ограничивает вход во встроенных окнах](https://support.google.com/accounts/answer/7675428?hl=ru).
+
+Сайт Google сам проводит авторизацию и может отказать устаревшему браузеру. Доступ к веб-сервисам Google не включает [Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html).
+
+## Monkey Browser 0.1.2
+
+Monkey Browser с вкладками, поиском из адресной строки и отдельным профилем на Chromium 156.0.8078.129 (Electron 45.6.1). Сборка 0.1.2 предназначена для Intel Mac с macOS 14 Sonoma. Проверена на macOS 14.8.9.
 
 ### Запуск
 
-Откройте `dist/Monkey-Browser-0.1.1-macOS-Intel.dmg` и перетащите `Monkey Browser.app` в «Программы». Приложение также можно запустить из `dist/Monkey Browser-darwin-x64/`. У этой локальной сборки подпись ad hoc. Для распространения с обычной проверкой Gatekeeper нужны Developer ID и нотарификация Apple.
+Откройте `dist/macOS/Monkey-Browser-0.1.2-macOS-Intel.dmg` и перетащите `Monkey Browser.app` в «Программы». Приложение также можно запустить из `dist/macOS/Monkey Browser-darwin-x64/`. У этой локальной сборки подпись ad hoc. Для распространения с обычной проверкой Gatekeeper нужны Developer ID и нотарификация Apple.
 
 ### Сборка
 
@@ -21,11 +29,11 @@ npm ci
 npm run build:mac
 ```
 
-Для запуска из исходников используйте `npm start`. Установочный образ и приложение создаются в `dist/`.
+Для запуска из исходников используйте `npm start`. Установочный образ и приложение создаются в `dist/macOS/`.
 
 ## Monkey Browser iOS 124 Legacy
 
-Эта версия предназначена для Intel Mac (x86_64) с **OS X 10.7 Lion**. На iPhone она не запускается. Откройте `dist/Monkey Browser iOS 124 Legacy.dmg` и перетащите `Monkey Browser iOS 124 Legacy.app` в «Программы». Рекомендуется **10.7.5**. На этой версии [авторы Chromium Legacy проверяли движок](https://github.com/blueboxd/chromium-legacy#system-requirements).
+Эта версия предназначена для Intel Mac (x86_64) с **OS X 10.7 Lion**. На iPhone она не запускается. Откройте `dist/macOS/Monkey Browser iOS 124 Legacy.dmg` и перетащите `Monkey Browser iOS 124 Legacy.app` в «Программы». Рекомендуется **10.7.5**. На этой версии [авторы Chromium Legacy проверяли движок](https://github.com/blueboxd/chromium-legacy#system-requirements).
 
 **Используйте сборку только для тестов.** В основе лежит [Chromium Legacy 124.0.6367.207.1](https://github.com/blueboxd/chromium-legacy/releases/tag/stable) от мая 2024 года. В сборке нет современных исправлений безопасности. Не вводите пароли и платёжные данные. Chrome Sync отключён из-за [сбоя при запуске на Lion](https://github.com/blueboxd/chromium-legacy/issues/270).
 
@@ -45,22 +53,22 @@ npm run build:mac
 
 ## Chromium Preview 0.2 для Intel Mac
 
-`npm run build:chromium-preview` собирает образ `dist/Monkey-Browser-0.2.1-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
+`npm run build:chromium-preview` собирает образ `dist/macOS/Monkey-Browser-0.2.2-Preview-macOS-Intel.dmg` из официального снимка Chromium 161.0.8204.0. Сценарий закрепляет ревизию и SHA-256 архива. Preview использует каталог `~/Library/Application Support/Monkey Browser Preview`. Начальный профиль получает сертификаты НУЦ для штатной проверки TLS Chromium. [Исходный проект Chromium](https://www.chromium.org/getting-involved/download-chromium/)
 
 | Действие | Где открыть |
 | --- | --- |
 | Управление расширениями Manifest V3 | `chrome://extensions/`. Для локального расширения включите режим разработчика и выберите «Загрузить распакованное». [Документация Manifest V3](https://developer.chrome.com/docs/extensions/develop/migrate/what-is-mv3) |
 | Консоль разработчика | `⌘⌥J`. Для всех панелей DevTools используйте `⌘⌥I`. [Сочетания клавиш](https://developer.chrome.com/docs/devtools/shortcuts) |
 | Импорт логинов и паролей из Chrome | Экспортируйте CSV в Chrome, затем в Preview откройте `chrome://password-manager/settings` и выберите «Импорт паролей». [Формат импорта](https://support.google.com/chrome/answer/13068232) |
-| Вход на сайты Google | Кнопка «Аккаунт Google» на стартовой странице ведёт на `accounts.google.com`. Google ограничивает доступ сторонних браузеров к Chrome Sync. [Ограничения Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) |
+| Вход на сайты Google | Кнопка «Войти в Google» на новой вкладке ведёт на `accounts.google.com`. Google ограничивает доступ сторонних браузеров к Chrome Sync. [Ограничения Chrome Sync](https://blog.chromium.org/2021/01/limiting-private-api-availability-in.html) |
 
-Preview 0.2.1 добавляет встроенный справочник «Клавиши и DevTools» на стартовой странице. Вкладки, окна, адресная строка и действия DevTools используют нативные сочетания Chromium для macOS. При повторных запусках Chromium применяет настройки запуска профиля. [Сочетания Chrome для macOS](https://support.google.com/chrome/answer/157179?hl=ru), [реализация клавиш Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/mac/about_hotkeys_and_keycodes.md)
+Preview 0.2.2 включает встроенный справочник «Клавиши и DevTools» на стартовой странице. Вкладки, окна, адресная строка и действия DevTools используют нативные сочетания Chromium для macOS. При повторных запусках Chromium применяет настройки запуска профиля. [Сочетания Chrome для macOS](https://support.google.com/chrome/answer/157179?hl=ru), [реализация клавиш Chromium](https://chromium.googlesource.com/chromium/src/+/main/docs/mac/about_hotkeys_and_keycodes.md)
 
 В панели DevTools доступны Network, Performance, Recorder, Elements, Console, Sources, Memory, Application, Security и Lighthouse. Через `⌘⇧P` при фокусе DevTools можно открыть дополнительные разделы, например Rendering, Coverage, Network conditions, Request conditions, CSS overview, Changes и WebAuthn. Для текущей ветки проверены журнал запроса в Network, экспортируемая трасса Performance и запись с повтором действия в Recorder. [Открытые исходники DevTools](https://github.com/ChromeDevTools/devtools-frontend), [палитра команд](https://developer.chrome.com/docs/devtools/command-menu/)
 
 Firebug повлиял на инструменты разработчика. Основой ранней реализации Chrome DevTools был открытый WebKit Web Inspector. [История Chromium](https://blog.chromium.org/2018/09/10-years-of-chrome-devtools.html?version=published), [история Firebug](https://hacks.mozilla.org/2017/10/saying-goodbye-to-firebug/)
 
-Preview собран из ветки разработки Chromium. Обновления движка требуют пересборки образа. Его профиль отделён от версии 0.1.1 и от установленных браузеров. Для выпуска на стабильной ветке потребуется сборочная среда Chromium с полным Xcode и свободным дисковым пространством под исходники и зависимости. [Сборка Chromium для macOS](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md)
+Preview собран из ветки разработки Chromium. Обновления движка требуют пересборки образа. Его профиль отделён от версии 0.1.2 и от установленных браузеров. Для выпуска на стабильной ветке потребуется сборочная среда Chromium с полным Xcode и свободным дисковым пространством под исходники и зависимости. [Сборка Chromium для macOS](https://chromium.googlesource.com/chromium/src/+/main/docs/mac_build_instructions.md)
 
 ### Веб-стандарты и проверка совместимости
 
