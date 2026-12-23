@@ -1,0 +1,8 @@
+<resources>
+    <style name="MonkeyTheme" parent="android:style/Theme.Material.NoActionBar">
+        <item name="android:windowBackground">#121925</item>
+        <item name="android:colorAccent">#F4C881</item>
+        <item name="android:statusBarColor">#121925</item>
+        <item name="android:navigationBarColor">#121925</item>
+    </style>
+</resources>

@@ -1,0 +1,32 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; base-uri 'none'; form-action https://www.google.com">
+  <meta name="referrer" content="no-referrer">
+  <title>Monkey Browser · Windows @TARGET@</title>
+  <link rel="stylesheet" href="welcome.css">
+</head>
+<body>
+  <main>
+    <header>
+      <span class="mark" aria-hidden="true">M</span>
+      <div><h1>Monkey Browser</h1><span>Windows @TARGET@ · @ENGINE@</span></div>
+    </header>
+    <form action="https://www.google.com/search" method="get" role="search">
+      <input name="q" type="search" placeholder="Поиск в Google" aria-label="Поисковый запрос" required>
+      <button>Найти</button>
+    </form>
+    <nav aria-label="Сервисы Google">
+      <a class="account" href="https://accounts.google.com/">Войти в Google</a>
+      <a href="https://mail.google.com/">Gmail</a>
+      <a href="https://drive.google.com/">Диск</a>
+      <a href="https://calendar.google.com/">Календарь</a>
+      <a href="https://www.youtube.com/">YouTube</a>
+    </nav>
+    <p>Вход откроется на <b>accounts.google.com</b>. Для повторного доступа к аккаунту запустите <b>Monkey Browser - Google.exe</b> из этой же папки.</p>
+    <p class="notice">@NOTICE@</p>
+  </main>
+</body>
+</html>
